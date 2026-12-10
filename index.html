@@ -1,12 +1,42 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full bg-slate-50">
+<html lang="fr" class="h-full antialiased">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>L'Enregistreur</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            apple: {
+              blue: '#007AFF',
+              blueDark: '#0A84FF',
+              red: '#FF3B30',
+              redDark: '#FF453A',
+              green: '#34C759',
+              greenDark: '#30D158',
+              orange: '#FF9500',
+              orangeDark: '#FF9F0A',
+              grayBg: '#F5F5F7',
+              grayBgDark: '#1C1C1E',
+              surface: '#FFFFFF',
+              surfaceDark: '#2C2C2E',
+              elevatedDark: '#3A3A3C',
+            }
+          }
+        }
+      }
+    }
+  </script>
   
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -14,79 +44,204 @@
   <!-- LameJS for Client-Side MP3 Encoding -->
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 
-  <!-- Inter Font -->
+  <!-- Inter Fallback Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
+    :root {
+      --accent-color: #007AFF;
+      --record-color: #FF3B30;
     }
-    /* Custom Scrollbar */
+    html.dark {
+      --accent-color: #0A84FF;
+      --record-color: #FF453A;
+    }
+
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Apple-style Translucent Vibrancy Materials */
+    .material-chrome {
+      background-color: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    html.dark .material-chrome {
+      background-color: rgba(28, 28, 30, 0.78);
+    }
+
+    .material-sidebar {
+      background-color: rgba(245, 245, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    html.dark .material-sidebar {
+      background-color: rgba(36, 36, 38, 0.85);
+    }
+
+    /* Apple HIG Precision Sliders */
+    input[type="range"].apple-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      height: 22px;
+    }
+    input[type="range"].apple-slider:focus {
+      outline: none;
+    }
+    input[type="range"].apple-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.2);
+    }
+    html.dark input[type="range"].apple-slider::-webkit-slider-runnable-track {
+      background: rgba(120, 120, 128, 0.36);
+    }
+    input[type="range"].apple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+      margin-top: -7px;
+      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    input[type="range"].apple-slider:active::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+    input[type="range"].apple-slider:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.4), 0 1px 4px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Tabular numbers for zero jitter during playback */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Scrollbars */
     ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
+      background: rgba(142, 142, 147, 0.35);
+      border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+      background: rgba(142, 142, 147, 0.55);
     }
+
     canvas {
       touch-action: none;
     }
+
+    /* Sheet & Dialog Spring Animation */
+    @keyframes appleModalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-apple-modal {
+      animation: appleModalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
-<body class="h-full text-slate-800 flex flex-col select-none bg-slate-50">
+<body class="h-full text-[#1D1D1F] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1C1C1E] flex flex-col select-none overflow-hidden">
 
-  <!-- TOP HEADER -->
-  <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between shadow-sm z-20">
-    <div class="flex items-center">
-      <div>
-        <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-tight">L'Enregistreur</h1>
-        <p class="text-xs text-slate-500 font-medium">Éditeur & Traitement Audio</p>
+  <!-- TOP UNIFIED WINDOW TOOLBAR (macOS / iPadOS HIG Pattern) -->
+  <header class="material-chrome border-b border-black/[0.08] dark:border-white/[0.1] px-4 sm:px-5 h-14 flex items-center justify-between z-30 shrink-0">
+    
+    <!-- Left: Sidebar Toggle, App Title & Document Subtitle -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="toggleSidebarBtn" aria-label="Afficher ou masquer l'inspecteur" title="Inspecteur audio (⌘I)" class="w-9 h-9 rounded-lg flex items-center justify-center text-[#1D1D1F]/70 dark:text-[#F5F5F7]/70 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] active:scale-95 transition shrink-0">
+        <i class="fa-solid fa-sliders text-sm"></i>
+      </button>
+
+      <div class="h-4 w-px bg-black/[0.08] dark:bg-white/[0.1] hidden sm:block shrink-0"></div>
+
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-[15px] font-bold tracking-tight truncate">L'Enregistreur</h1>
+          <span class="text-[#86868B] dark:text-[#98989D] text-xs hidden sm:inline">—</span>
+          <span id="projectTitle" class="text-[13px] font-medium text-[#86868B] dark:text-[#98989D] truncate hidden sm:inline">Nouvel enregistrement</span>
+          <span id="dirtyDot" class="hidden w-1.5 h-1.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] shrink-0" title="Modifications non exportées"></span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] text-[#86868B] dark:text-[#98989D] font-medium">
+          <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-[#34C759] dark:bg-[#30D158] shrink-0"></span>
+          <span id="statusText" class="truncate">Prêt à enregistrer ou importer</span>
+        </div>
       </div>
     </div>
 
-    <!-- Center Shortcuts / Status -->
-    <div id="statusBadge" class="hidden md:flex items-center space-x-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-full text-xs text-slate-600 font-medium">
-      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-      <span id="statusText">Prêt</span>
+    <!-- Center: Undo / Redo Capsule (Desktop) -->
+    <div class="hidden xl:flex items-center bg-black/[0.04] dark:bg-white/[0.07] p-0.5 rounded-lg border border-black/[0.04] dark:border-white/[0.06]">
+      <button id="undoBtn" disabled title="Annuler (⌘Z)" aria-label="Annuler" class="px-2.5 py-1.5 rounded-md text-xs text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-white dark:hover:bg-[#3A3A3C] disabled:opacity-30 disabled:hover:bg-transparent transition">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+      <div class="w-px h-3.5 bg-black/[0.08] dark:bg-white/[0.1]"></div>
+      <button id="redoBtn" disabled title="Rétablir (⇧⌘Z)" aria-label="Rétablir" class="px-2.5 py-1.5 rounded-md text-xs text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-white dark:hover:bg-[#3A3A3C] disabled:opacity-30 disabled:hover:bg-transparent transition">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
     </div>
 
-    <!-- Right Controls / Export -->
-    <div class="flex items-center space-x-3">
-      <button id="newProjectBtn" title="Réinitialiser et démarrer un nouveau projet" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium py-2 px-3.5 rounded-lg border border-slate-300 transition flex items-center gap-2">
-        <i class="fa-solid fa-file-circle-plus text-slate-600"></i>
-        <span class="hidden sm:inline">Nouveau</span>
+    <!-- Right: Theme Segmented Control & Primary Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Apple Segmented Control: Pâle / Foncé / Auto -->
+      <div id="themeSwitcher" role="group" aria-label="Apparence" class="flex items-center bg-black/[0.05] dark:bg-white/[0.08] p-0.5 rounded-lg border border-black/[0.04] dark:border-white/[0.06]">
+        <button type="button" data-theme="light" title="Thème pâle" class="theme-btn px-2 py-1 rounded-md text-[11px] font-medium transition flex items-center gap-1">
+          <i class="fa-solid fa-sun text-[10px]"></i>
+          <span class="hidden lg:inline">Pâle</span>
+        </button>
+        <button type="button" data-theme="dark" title="Thème foncé" class="theme-btn px-2 py-1 rounded-md text-[11px] font-medium transition flex items-center gap-1">
+          <i class="fa-solid fa-moon text-[10px]"></i>
+          <span class="hidden lg:inline">Foncé</span>
+        </button>
+        <button type="button" data-theme="auto" title="Automatique (selon le système)" class="theme-btn px-2 py-1 rounded-md text-[11px] font-medium transition flex items-center gap-1">
+          <i class="fa-solid fa-circle-half-stroke text-[10px]"></i>
+          <span class="hidden lg:inline">Auto</span>
+        </button>
+      </div>
+
+      <button id="newProjectBtn" title="Nouveau projet" class="h-9 px-3 rounded-lg text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.13] active:scale-[0.98] transition flex items-center gap-1.5">
+        <i class="fa-solid fa-plus text-xs opacity-75"></i>
+        <span class="hidden md:inline">Nouveau</span>
       </button>
 
-      <button id="recordBtn" class="bg-red-600 hover:bg-red-500 text-white text-sm font-medium py-2 px-4 rounded-lg shadow-md shadow-red-600/20 transition flex items-center gap-2">
-        <i id="recordIcon" class="fa-solid fa-microphone"></i>
-        <span id="recordText">Enregistrer</span>
-      </button>
-
-      <label for="audioInput" class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium py-2 px-4 rounded-lg border border-slate-300 transition flex items-center gap-2">
-        <i class="fa-solid fa-folder-open text-slate-500"></i>
-        <span class="hidden sm:inline">Ouvrir</span>
+      <label for="audioInput" title="Importer un fichier audio" class="cursor-pointer h-9 px-3 rounded-lg text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.13] active:scale-[0.98] transition flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-down-to-bracket text-xs opacity-75"></i>
+        <span class="hidden md:inline">Importer</span>
       </label>
       <input type="file" id="audioInput" accept="audio/*" class="hidden" />
 
-      <!-- Export Format Selector + Export Button -->
-      <div class="flex items-center bg-indigo-600 rounded-lg shadow-md shadow-indigo-600/20 p-0.5">
-        <select id="exportFormat" class="bg-indigo-700 text-white text-xs font-semibold py-2 px-2.5 rounded-l-md outline-none cursor-pointer border-r border-indigo-500 hover:bg-indigo-800 transition">
-          <option value="mp3" selected>MP3</option>
-          <option value="wav">WAV</option>
+      <button id="recordBtn" class="h-9 px-3.5 rounded-lg text-[13px] font-medium text-white bg-[#FF3B30] dark:bg-[#FF453A] hover:brightness-105 active:scale-[0.98] shadow-xs transition flex items-center gap-2 tabular-nums">
+        <span id="recordDot" class="w-2 h-2 rounded-full bg-white"></span>
+        <span id="recordText">Enregistrer</span>
+      </button>
+
+      <!-- Export Split Control -->
+      <div class="flex items-center h-9 rounded-lg bg-[#007AFF] dark:bg-[#0A84FF] text-white shadow-xs overflow-hidden">
+        <select id="exportFormat" aria-label="Format d'exportation" class="h-full bg-black/10 hover:bg-black/20 text-white text-[12px] font-semibold px-2.5 outline-none cursor-pointer border-r border-white/20 transition">
+          <option value="mp3" class="text-black" selected>MP3</option>
+          <option value="wav" class="text-black">WAV</option>
         </select>
-        <button id="exportBtn" disabled class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium py-2 px-3.5 rounded-r-lg transition flex items-center gap-2">
-          <i class="fa-solid fa-download"></i>
-          <span>Exporter</span>
+        <button id="exportBtn" disabled class="h-full px-3.5 hover:bg-white/10 disabled:opacity-45 disabled:hover:bg-transparent text-[13px] font-medium transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-up-from-bracket text-xs"></i>
+          <span class="hidden sm:inline">Exporter</span>
         </button>
       </div>
     </div>
@@ -95,198 +250,255 @@
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 flex overflow-hidden relative">
 
-    <!-- LEFT SIDEBAR: FX & CONTROLS -->
-    <aside class="w-72 bg-white border-r border-slate-200 flex flex-col p-4 space-y-6 overflow-y-auto z-10 shadow-sm">
+    <!-- MOBILE BACKDROP FOR INSPECTOR -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/30 backdrop-blur-xs z-20 hidden md:hidden transition-opacity"></div>
+
+    <!-- LEFT INSPECTOR SIDEBAR (Grouped Inset Cards - iOS/macOS Settings Style) -->
+    <aside id="inspectorSidebar" class="w-72 shrink-0 material-sidebar border-r border-black/[0.08] dark:border-white/[0.1] flex flex-col p-3.5 space-y-5 overflow-y-auto z-20 transition-all duration-200 fixed md:static inset-y-14 left-0">
       
-      <!-- Global Volume & Pitch -->
-      <div class="space-y-4">
-        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Propriétés Audio</h3>
-        
-        <div>
-          <div class="flex justify-between text-xs text-slate-600 font-medium mb-1.5">
-            <span>Volume Général</span>
-            <span id="volumeVal">100%</span>
+      <!-- Group 1: Lecture & Gain -->
+      <section aria-labelledby="section-playback">
+        <h2 id="section-playback" class="px-2 mb-1.5 text-[11px] font-semibold text-[#86868B] dark:text-[#98989D] uppercase tracking-wider">
+          Lecture & Gain
+        </h2>
+        <div class="bg-white dark:bg-[#2C2C2E] rounded-xl border border-black/[0.05] dark:border-white/[0.07] divide-y divide-black/[0.06] dark:divide-white/[0.08] shadow-2xs">
+          
+          <div class="p-3">
+            <div class="flex justify-between items-center text-[13px] mb-1">
+              <span class="font-medium">Volume de sortie</span>
+              <span id="volumeVal" class="text-[#86868B] dark:text-[#98989D] font-mono text-xs tabular-nums">100 %</span>
+            </div>
+            <input type="range" id="volumeSlider" min="0" max="200" value="100" aria-label="Volume de sortie" class="apple-slider w-full">
           </div>
-          <input type="range" id="volumeSlider" min="0" max="200" value="100" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
-        </div>
 
-        <div>
-          <div class="flex justify-between text-xs text-slate-600 font-medium mb-1.5">
-            <span>Vitesse de lecture</span>
-            <span id="speedVal">1.0x</span>
+          <div class="p-3">
+            <div class="flex justify-between items-center text-[13px] mb-1">
+              <span class="font-medium">Vitesse</span>
+              <span id="speedVal" class="text-[#86868B] dark:text-[#98989D] font-mono text-xs tabular-nums">1,0×</span>
+            </div>
+            <input type="range" id="speedSlider" min="50" max="200" value="100" aria-label="Vitesse de lecture" class="apple-slider w-full">
           </div>
-          <input type="range" id="speedSlider" min="50" max="200" value="100" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+
         </div>
-      </div>
+      </section>
 
-      <hr class="border-slate-200">
-
-      <!-- Equalizer -->
-      <div class="space-y-4">
-        <div class="flex justify-between items-center">
-          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Égaliseur 3 Bandes</h3>
-          <button id="resetEqBtn" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">Reset</button>
+      <!-- Group 2: Equalizer -->
+      <section aria-labelledby="section-eq">
+        <div class="flex justify-between items-center px-2 mb-1.5">
+          <h2 id="section-eq" class="text-[11px] font-semibold text-[#86868B] dark:text-[#98989D] uppercase tracking-wider">
+            Égaliseur 3 Bandes
+          </h2>
+          <button id="resetEqBtn" class="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF] hover:opacity-75 transition">
+            Réinitialiser
+          </button>
         </div>
 
-        <div>
-          <div class="flex justify-between text-xs text-slate-600 font-medium mb-1">
-            <span>Basses (Low)</span>
-            <span id="bassVal">0 dB</span>
+        <div class="bg-white dark:bg-[#2C2C2E] rounded-xl border border-black/[0.05] dark:border-white/[0.07] divide-y divide-black/[0.06] dark:divide-white/[0.08] shadow-2xs">
+          
+          <div class="p-3">
+            <div class="flex justify-between items-center text-[13px] mb-1">
+              <span class="font-medium">Graves</span>
+              <span id="bassVal" class="text-[#86868B] dark:text-[#98989D] font-mono text-xs tabular-nums">0 dB</span>
+            </div>
+            <input type="range" id="bassSlider" min="-12" max="12" value="0" aria-label="Graves" class="apple-slider w-full">
           </div>
-          <input type="range" id="bassSlider" min="-12" max="12" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
-        </div>
 
-        <div>
-          <div class="flex justify-between text-xs text-slate-600 font-medium mb-1">
-            <span>Médiums (Mid)</span>
-            <span id="midVal">0 dB</span>
+          <div class="p-3">
+            <div class="flex justify-between items-center text-[13px] mb-1">
+              <span class="font-medium">Médiums</span>
+              <span id="midVal" class="text-[#86868B] dark:text-[#98989D] font-mono text-xs tabular-nums">0 dB</span>
+            </div>
+            <input type="range" id="midSlider" min="-12" max="12" value="0" aria-label="Médiums" class="apple-slider w-full">
           </div>
-          <input type="range" id="midSlider" min="-12" max="12" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
-        </div>
 
-        <div>
-          <div class="flex justify-between text-xs text-slate-600 font-medium mb-1">
-            <span>Aigus (High)</span>
-            <span id="trebleVal">0 dB</span>
+          <div class="p-3">
+            <div class="flex justify-between items-center text-[13px] mb-1">
+              <span class="font-medium">Aigus</span>
+              <span id="trebleVal" class="text-[#86868B] dark:text-[#98989D] font-mono text-xs tabular-nums">0 dB</span>
+            </div>
+            <input type="range" id="trebleSlider" min="-12" max="12" value="0" aria-label="Aigus" class="apple-slider w-full">
           </div>
-          <input type="range" id="trebleSlider" min="-12" max="12" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+
         </div>
-      </div>
+      </section>
 
-      <hr class="border-slate-200">
+      <!-- Group 3: Traitement Destructif (Effets) -->
+      <section aria-labelledby="section-fx">
+        <h2 id="section-fx" class="px-2 mb-1.5 text-[11px] font-semibold text-[#86868B] dark:text-[#98989D] uppercase tracking-wider">
+          Traitements Audio
+        </h2>
+        <div class="bg-white dark:bg-[#2C2C2E] rounded-xl border border-black/[0.05] dark:border-white/[0.07] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden shadow-2xs">
+          
+          <button id="fadeInBtn" disabled class="w-full px-3.5 py-2.5 text-left text-[13px] font-medium flex items-center justify-between hover:bg-black/[0.03] dark:hover:bg-white/[0.05] disabled:opacity-40 disabled:pointer-events-none transition">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-arrow-trend-up text-[#007AFF] dark:text-[#0A84FF] w-4 text-center"></i>
+              <span>Fondu d'entrée</span>
+            </span>
+            <span class="text-[11px] text-[#86868B]">Sélection</span>
+          </button>
 
-      <!-- Quick FX Actions -->
-      <div class="space-y-3">
-        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Effets Rapides</h3>
-        
-        <button id="fadeInBtn" disabled class="w-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-semibold py-2 px-3 rounded-lg border border-slate-300 transition flex items-center justify-between">
-          <span><i class="fa-solid fa-chart-line mr-2 text-indigo-500"></i>Fondu d'entrée (Fade In)</span>
-        </button>
+          <button id="fadeOutBtn" disabled class="w-full px-3.5 py-2.5 text-left text-[13px] font-medium flex items-center justify-between hover:bg-black/[0.03] dark:hover:bg-white/[0.05] disabled:opacity-40 disabled:pointer-events-none transition">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-arrow-trend-down text-[#007AFF] dark:text-[#0A84FF] w-4 text-center"></i>
+              <span>Fondu de sortie</span>
+            </span>
+            <span class="text-[11px] text-[#86868B]">Sélection</span>
+          </button>
 
-        <button id="fadeOutBtn" disabled class="w-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-semibold py-2 px-3 rounded-lg border border-slate-300 transition flex items-center justify-between">
-          <span><i class="fa-solid fa-chart-line text-indigo-500 transform scale-x-[-1] mr-2"></i>Fondu de sortie (Fade Out)</span>
-        </button>
+          <button id="normalizeBtn" disabled class="w-full px-3.5 py-2.5 text-left text-[13px] font-medium flex items-center justify-between hover:bg-black/[0.03] dark:hover:bg-white/[0.05] disabled:opacity-40 disabled:pointer-events-none transition">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-wave-square text-[#007AFF] dark:text-[#0A84FF] w-4 text-center"></i>
+              <span>Normaliser le volume</span>
+            </span>
+          </button>
 
-        <button id="reverseBtn" disabled class="w-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-semibold py-2 px-3 rounded-lg border border-slate-300 transition flex items-center justify-between">
-          <span><i class="fa-solid fa-backward-step mr-2 text-indigo-500"></i>Inverser (Reverse)</span>
-        </button>
-      </div>
+          <button id="reverseBtn" disabled class="w-full px-3.5 py-2.5 text-left text-[13px] font-medium flex items-center justify-between hover:bg-black/[0.03] dark:hover:bg-white/[0.05] disabled:opacity-40 disabled:pointer-events-none transition">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-backward text-[#007AFF] dark:text-[#0A84FF] w-4 text-center"></i>
+              <span>Inverser le sens</span>
+            </span>
+          </button>
+
+        </div>
+      </section>
 
     </aside>
 
-    <!-- CENTER AREA: WAVEFORM & EDITOR -->
-    <main class="flex-1 flex flex-col bg-slate-50 relative overflow-hidden">
+    <!-- CENTER STAGE: CANVAS & TRANSPORT -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-[#1C1C1E] relative overflow-hidden">
 
-      <!-- TOOLBAR TOP -->
-      <div class="bg-white border-b border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <!-- Edit actions -->
-        <div class="flex items-center space-x-1 sm:space-x-2">
-          <button id="cutBtn" disabled title="Couper (Ctrl+X)" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-scissors"></i>
-          </button>
-          <button id="copyBtn" disabled title="Copier (Ctrl+C)" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-copy"></i>
-          </button>
-          <button id="pasteBtn" disabled title="Coller (Ctrl+V)" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-paste"></i>
-          </button>
-          <div class="h-5 w-px bg-slate-300 mx-1"></div>
-          <button id="cropBtn" disabled title="Rogner la sélection" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-crop-simple"></i>
-          </button>
-          <button id="silenceBtn" disabled title="Insérer du silence" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-volume-xmark"></i>
-          </button>
-          <button id="deleteBtn" disabled title="Supprimer la sélection (Suppr)" class="p-2 text-red-600 hover:bg-red-50 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
-        </div>
-
-        <!-- History -->
-        <div class="flex items-center space-x-1">
-          <button id="undoBtn" disabled title="Annuler (Ctrl+Z)" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-          <button id="redoBtn" disabled title="Rétablir (Ctrl+Y)" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition">
-            <i class="fa-solid fa-rotate-right"></i>
-          </button>
-        </div>
-
-        <!-- Zoom Controls -->
-        <div class="flex items-center space-x-2">
-          <button id="zoomOutBtn" disabled class="p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 rounded-lg text-sm">
-            <i class="fa-solid fa-magnifying-glass-minus"></i>
-          </button>
-          <span id="zoomLevel" class="text-xs text-slate-500 font-mono w-12 text-center">100%</span>
-          <button id="zoomInBtn" disabled class="p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 rounded-lg text-sm">
-            <i class="fa-solid fa-magnifying-glass-plus"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- CANVAS WAVEFORM CONTAINER -->
-      <div id="editorContainer" class="flex-1 relative flex flex-col justify-center items-center p-6 overflow-hidden">
+      <!-- CONTEXTUAL EDITING BAR -->
+      <div class="bg-white/60 dark:bg-[#2C2C2E]/60 backdrop-blur-md border-b border-black/[0.06] dark:border-white/[0.08] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
         
-        <!-- DROPZONE DEFAULT STATE -->
-        <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-indigo-500 hover:bg-indigo-50/30 rounded-2xl p-12 flex flex-col items-center justify-center text-center cursor-pointer transition max-w-xl w-full bg-white shadow-sm">
-          <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-4 text-2xl shadow-inner">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
+        <!-- Clipboard & Region Tools -->
+        <div class="flex items-center gap-1">
+          <button id="cutBtn" disabled title="Couper (⌘X)" class="h-8 px-2.5 rounded-lg text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] disabled:opacity-30 disabled:pointer-events-none transition flex items-center gap-1.5">
+            <i class="fa-solid fa-scissors"></i>
+            <span class="hidden sm:inline">Couper</span>
+          </button>
+          <button id="copyBtn" disabled title="Copier (⌘C)" class="h-8 px-2.5 rounded-lg text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] disabled:opacity-30 disabled:pointer-events-none transition flex items-center gap-1.5">
+            <i class="fa-regular fa-copy"></i>
+            <span class="hidden sm:inline">Copier</span>
+          </button>
+          <button id="pasteBtn" disabled title="Coller (⌘V)" class="h-8 px-2.5 rounded-lg text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] disabled:opacity-30 disabled:pointer-events-none transition flex items-center gap-1.5">
+            <i class="fa-regular fa-paste"></i>
+            <span class="hidden sm:inline">Coller</span>
+          </button>
+
+          <div class="h-4 w-px bg-black/[0.1] dark:bg-white/[0.12] mx-1"></div>
+
+          <button id="cropBtn" disabled title="Conserver uniquement la sélection" class="h-8 px-2.5 rounded-lg text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] disabled:opacity-30 disabled:pointer-events-none transition flex items-center gap-1.5">
+            <i class="fa-solid fa-crop-simple"></i>
+            <span class="hidden md:inline">Rogner</span>
+          </button>
+          <button id="silenceBtn" disabled title="Remplacer par un silence" class="h-8 px-2.5 rounded-lg text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] disabled:opacity-30 disabled:pointer-events-none transition flex items-center gap-1.5">
+            <i class="fa-solid fa-volume-xmark"></i>
+            <span class="hidden md:inline">Silence</span>
+          </button>
+          <button id="deleteBtn" disabled title="Supprimer la sélection (⌫)" class="h-8 px-2.5 rounded-lg text-xs font-medium text-[#FF3B30] dark:text-[#FF453A] hover:bg-[#FF3B30]/10 disabled:opacity-30 disabled:pointer-events-none transition flex items-center gap-1.5">
+            <i class="fa-regular fa-trash-can"></i>
+            <span class="hidden sm:inline">Supprimer</span>
+          </button>
+        </div>
+
+        <!-- Mobile Undo/Redo + Zoom Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex xl:hidden items-center gap-0.5 mr-1">
+            <button id="undoBtnMobile" disabled aria-label="Annuler" class="w-8 h-8 rounded-lg text-xs hover:bg-black/[0.06] dark:hover:bg-white/[0.1] disabled:opacity-30 transition">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="redoBtnMobile" disabled aria-label="Rétablir" class="w-8 h-8 rounded-lg text-xs hover:bg-black/[0.06] dark:hover:bg-white/[0.1] disabled:opacity-30 transition">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
           </div>
-          <h2 class="text-lg font-bold text-slate-800 mb-1">Glissez-déposez un fichier audio ici</h2>
-          <p class="text-xs text-slate-500 mb-6">Prend en charge MP3, WAV, OGG, FLAC et AAC</p>
-          
-          <div class="flex gap-3">
-            <label for="audioInput" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2.5 px-5 rounded-xl shadow-md shadow-indigo-600/20 transition cursor-pointer">
-              Parcourir le fichier
-            </label>
-            <button id="startRecordDropBtn" class="bg-red-600 hover:bg-red-500 text-white text-xs font-semibold py-2.5 px-5 rounded-xl shadow-md shadow-red-600/20 transition flex items-center gap-2">
-              <i class="fa-solid fa-microphone"></i>
-              <span>Enregistrer un son</span>
+
+          <div class="flex items-center bg-black/[0.04] dark:bg-white/[0.08] rounded-lg p-0.5">
+            <button id="zoomOutBtn" disabled aria-label="Zoom arrière" title="Zoom arrière" class="w-7 h-7 rounded-md text-xs hover:bg-white dark:hover:bg-[#3A3A3C] disabled:opacity-30 transition">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <span id="zoomLevel" class="text-[11px] font-mono font-medium text-[#86868B] dark:text-[#98989D] w-11 text-center tabular-nums">100 %</span>
+            <button id="zoomInBtn" disabled aria-label="Zoom avant" title="Zoom avant" class="w-7 h-7 rounded-md text-xs hover:bg-white dark:hover:bg-[#3A3A3C] disabled:opacity-30 transition">
+              <i class="fa-solid fa-plus"></i>
             </button>
           </div>
         </div>
+      </div>
 
-        <!-- WAVEFORM CANVAS VIEW -->
-        <div id="waveformWrapper" class="w-full h-full flex flex-col hidden relative bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-          <!-- Timeline Ruler Canvas -->
-          <canvas id="rulerCanvas" class="w-full h-7 bg-slate-100 border-b border-slate-200"></canvas>
+      <!-- WORKSPACE CANVAS STAGE -->
+      <div id="editorContainer" class="flex-1 relative flex flex-col justify-center items-center p-4 sm:p-6 overflow-hidden">
+        
+        <!-- EMPTY STATE (Focused Content-First Welcome View) -->
+        <div id="dropZone" class="bg-white dark:bg-[#2C2C2E] border border-black/[0.07] dark:border-white/[0.09] rounded-3xl p-8 sm:p-12 flex flex-col items-center justify-center text-center transition-all max-w-lg w-full shadow-sm">
+          <div class="w-16 h-16 rounded-2xl bg-[#007AFF]/10 dark:bg-[#0A84FF]/15 text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center mb-5 text-2xl">
+            <i class="fa-solid fa-waveform-lines fa-microphone-lines"></i>
+          </div>
+          <h2 class="text-xl font-semibold tracking-tight mb-1.5">Commencer une piste audio</h2>
+          <p class="text-[13px] text-[#86868B] dark:text-[#98989D] mb-7 max-w-sm leading-relaxed">
+            Enregistrez directement avec votre microphone ou déposez un fichier MP3, WAV, AAC ou OGG.
+          </p>
           
-          <!-- Waveform Canvas -->
-          <div class="flex-1 relative w-full h-full min-h-[200px]">
-            <canvas id="waveformCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+            <button id="startRecordDropBtn" class="h-11 px-6 rounded-xl bg-[#FF3B30] dark:bg-[#FF453A] hover:brightness-105 active:scale-[0.98] text-white text-[14px] font-semibold transition flex items-center justify-center gap-2 shadow-xs">
+              <i class="fa-solid fa-microphone"></i>
+              <span>Enregistrer</span>
+            </button>
+            <label for="audioInput" class="h-11 px-6 rounded-xl bg-black/[0.05] dark:bg-white/[0.1] hover:bg-black/[0.09] dark:hover:bg-white/[0.15] active:scale-[0.98] text-[14px] font-semibold transition cursor-pointer flex items-center justify-center gap-2">
+              <i class="fa-regular fa-folder-open"></i>
+              <span>Choisir un fichier</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ACTIVE WAVEFORM VIEW (Logic Pro / Voice Memos Aesthetic) -->
+        <div id="waveformWrapper" class="w-full h-full flex flex-col hidden relative bg-white dark:bg-[#242426] border border-black/[0.08] dark:border-white/[0.1] rounded-2xl shadow-xs overflow-hidden">
+          <!-- Timeline Ruler -->
+          <canvas id="rulerCanvas" class="w-full h-7 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0"></canvas>
+          
+          <!-- Main Waveform Canvas -->
+          <div class="flex-1 relative w-full h-full min-h-[180px]">
+            <canvas id="waveformCanvas" class="w-full h-full block cursor-text"></canvas>
+            
+            <!-- Subtle Hint Pill when no selection -->
+            <div id="selectionHint" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/5 dark:bg-white/10 backdrop-blur-md text-[11px] font-medium text-[#86868B] dark:text-[#98989D] pointer-events-none transition-opacity">
+              Cliquez pour placer le curseur ou glissez pour sélectionner un passage
+            </div>
           </div>
         </div>
 
       </div>
 
-      <!-- BOTTOM PLAYER CONTROL BAR -->
-      <div class="bg-white border-t border-slate-200 p-4 flex items-center justify-between shadow-sm">
+      <!-- BOTTOM TRANSPORT BAR (Apple Media Controls Ergonomics) -->
+      <div class="material-chrome border-t border-black/[0.08] dark:border-white/[0.1] px-4 sm:px-6 h-20 flex items-center justify-between shrink-0">
         
-        <!-- Time Info -->
-        <div class="flex items-center space-x-2 font-mono text-xs text-slate-600 w-44">
-          <span id="currentTime" class="font-bold text-slate-900">00:00.00</span>
-          <span>/</span>
-          <span id="totalTime">00:00.00</span>
+        <!-- Left: Tabular Timecode Readout -->
+        <div class="flex flex-col justify-center min-w-[110px] sm:min-w-[150px]">
+          <div class="font-mono text-sm sm:text-base font-semibold tracking-tight tabular-nums">
+            <span id="currentTime">00:00,00</span>
+          </div>
+          <div class="font-mono text-[11px] text-[#86868B] dark:text-[#98989D] tabular-nums">
+            Durée : <span id="totalTime">00:00,00</span>
+          </div>
         </div>
 
-        <!-- Main Transport Buttons -->
-        <div class="flex items-center space-x-3">
-          <button id="stopBtn" disabled class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 flex items-center justify-center transition">
-            <i class="fa-solid fa-stop text-sm"></i>
+        <!-- Center: Primary Transport Cluster -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <button id="stopBtn" disabled aria-label="Arrêter et revenir au début" title="Arrêter (Entrée)" class="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.16] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center active:scale-95 transition">
+            <i class="fa-solid fa-stop text-xs"></i>
           </button>
 
-          <button id="playBtn" disabled class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 transition text-lg">
+          <button id="playBtn" disabled aria-label="Lecture ou Pause" title="Lecture / Pause (Espace)" class="w-12 h-12 rounded-full bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F] hover:opacity-90 disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center shadow-sm active:scale-95 transition text-base">
             <i id="playIcon" class="fa-solid fa-play ml-0.5"></i>
           </button>
 
-          <button id="loopBtn" disabled class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-500 transition flex items-center justify-center">
-            <i id="loopIcon" class="fa-solid fa-repeat text-sm"></i>
+          <button id="loopBtn" disabled aria-label="Lecture en boucle" title="Lecture en boucle (L)" class="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.1] hover:bg-black/[0.1] dark:hover:bg-white/[0.16] disabled:opacity-30 disabled:pointer-events-none text-[#86868B] dark:text-[#98989D] flex items-center justify-center active:scale-95 transition">
+            <i id="loopIcon" class="fa-solid fa-repeat text-xs"></i>
           </button>
         </div>
 
-        <!-- Selection Info -->
-        <div class="text-right text-xs text-slate-500 font-mono w-44">
-          <div>Sélection: <span id="selectionDuration" class="text-indigo-600 font-semibold">0.00s</span></div>
+        <!-- Right: Selection Telemetry -->
+        <div class="flex flex-col items-end justify-center min-w-[110px] sm:min-w-[150px]">
+          <span class="text-[11px] font-medium text-[#86868B] dark:text-[#98989D]">Sélection</span>
+          <span id="selectionDuration" class="font-mono text-xs sm:text-sm font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">Aucune</span>
         </div>
 
       </div>
@@ -295,8 +507,8 @@
 
   </div>
 
-  <!-- TOAST NOTIFICATION CONTAINER -->
-  <div id="toastContainer" class="fixed bottom-20 right-6 flex flex-col space-y-2 z-50 pointer-events-none"></div>
+  <!-- TOAST NOTIFICATION (Non-intrusive Dynamic Pill) -->
+  <div id="toastContainer" role="status" aria-live="polite" class="fixed top-16 left-1/2 -translate-x-1/2 flex flex-col items-center space-y-2 z-50 pointer-events-none"></div>
 
   <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
@@ -306,6 +518,8 @@
         this.audioCtx = null;
         this.audioBuffer = null;
         this.sourceNode = null;
+        this.projectName = 'Nouvel enregistrement';
+        this.hasUnsavedChanges = false;
         
         // FX Nodes
         this.gainNode = null;
@@ -328,7 +542,7 @@
         this.recordingTimerInterval = null;
 
         // Selection & Zoom
-        this.selection = { start: 0, end: 0 }; // in seconds
+        this.selection = { start: 0, end: 0 };
         this.isSelecting = false;
         this.dragStart = 0;
         this.zoom = 1.0;
@@ -340,11 +554,19 @@
 
         // DOM Elements Mapping
         this.dom = {
+          toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+          inspectorSidebar: document.getElementById('inspectorSidebar'),
+          sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+          projectTitle: document.getElementById('projectTitle'),
+          dirtyDot: document.getElementById('dirtyDot'),
+          statusDot: document.getElementById('statusDot'),
+          statusText: document.getElementById('statusText'),
           newProjectBtn: document.getElementById('newProjectBtn'),
           fileInput: document.getElementById('audioInput'),
           dropZone: document.getElementById('dropZone'),
           startRecordDropBtn: document.getElementById('startRecordDropBtn'),
           waveformWrapper: document.getElementById('waveformWrapper'),
+          selectionHint: document.getElementById('selectionHint'),
           canvas: document.getElementById('waveformCanvas'),
           rulerCanvas: document.getElementById('rulerCanvas'),
           playBtn: document.getElementById('playBtn'),
@@ -353,14 +575,13 @@
           loopBtn: document.getElementById('loopBtn'),
           loopIcon: document.getElementById('loopIcon'),
           recordBtn: document.getElementById('recordBtn'),
-          recordIcon: document.getElementById('recordIcon'),
+          recordDot: document.getElementById('recordDot'),
           recordText: document.getElementById('recordText'),
           exportFormat: document.getElementById('exportFormat'),
           exportBtn: document.getElementById('exportBtn'),
           currentTime: document.getElementById('currentTime'),
           totalTime: document.getElementById('totalTime'),
           selectionDuration: document.getElementById('selectionDuration'),
-          statusText: document.getElementById('statusText'),
           // Sliders
           volumeSlider: document.getElementById('volumeSlider'),
           volumeVal: document.getElementById('volumeVal'),
@@ -382,19 +603,92 @@
           deleteBtn: document.getElementById('deleteBtn'),
           undoBtn: document.getElementById('undoBtn'),
           redoBtn: document.getElementById('redoBtn'),
+          undoBtnMobile: document.getElementById('undoBtnMobile'),
+          redoBtnMobile: document.getElementById('redoBtnMobile'),
           zoomInBtn: document.getElementById('zoomInBtn'),
           zoomOutBtn: document.getElementById('zoomOutBtn'),
           zoomLevel: document.getElementById('zoomLevel'),
           // FX Buttons
           fadeInBtn: document.getElementById('fadeInBtn'),
           fadeOutBtn: document.getElementById('fadeOutBtn'),
+          normalizeBtn: document.getElementById('normalizeBtn'),
           reverseBtn: document.getElementById('reverseBtn')
         };
 
         this.ctx = this.dom.canvas.getContext('2d');
         this.rulerCtx = this.dom.rulerCanvas.getContext('2d');
+        this.themeMode = localStorage.getItem('enregistreur-theme') || 'auto';
 
+        // Collapse sidebar by default on mobile
+        if (window.innerWidth < 768) {
+          this.dom.inspectorSidebar.classList.add('-translate-x-full');
+        }
+
+        this.applyTheme(this.themeMode, false);
         this.initEventListeners();
+      }
+
+      applyTheme(mode, redraw = true) {
+        this.themeMode = mode;
+        localStorage.setItem('enregistreur-theme', mode);
+
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const useDark = mode === 'dark' || (mode === 'auto' && systemDark);
+        document.documentElement.classList.toggle('dark', useDark);
+
+        document.querySelectorAll('#themeSwitcher .theme-btn').forEach(btn => {
+          const isActive = btn.dataset.theme === mode;
+          btn.classList.toggle('bg-white', isActive);
+          btn.classList.toggle('dark:bg-[#3A3A3C]', isActive);
+          btn.classList.toggle('text-[#1D1D1F]', isActive);
+          btn.classList.toggle('dark:text-[#F5F5F7]', isActive);
+          btn.classList.toggle('shadow-2xs', isActive);
+          btn.classList.toggle('text-[#86868B]', !isActive);
+          btn.classList.toggle('dark:text-[#98989D]', !isActive);
+        });
+
+        if (redraw && this.audioBuffer) {
+          this.drawWaveform();
+        }
+      }
+
+      getThemeColors() {
+        const dark = document.documentElement.classList.contains('dark');
+        return {
+          dark,
+          bg: dark ? '#242426' : '#FFFFFF',
+          rulerBg: dark ? '#2C2C2E' : '#FAFAFC',
+          grid: dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
+          centerLine: dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)',
+          wave: dark ? '#0A84FF' : '#007AFF',
+          selFill: dark ? 'rgba(10, 132, 255, 0.22)' : 'rgba(0, 122, 255, 0.14)',
+          selStroke: dark ? '#409CFF' : '#007AFF',
+          playhead: dark ? '#FF453A' : '#FF3B30',
+          rulerText: dark ? '#98989D' : '#86868B',
+          rulerTick: dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)'
+        };
+      }
+
+      toggleSidebar() {
+        const isMobile = window.innerWidth < 768;
+        if (isMobile) {
+          const isClosed = this.dom.inspectorSidebar.classList.contains('-translate-x-full');
+          if (isClosed) {
+            this.dom.inspectorSidebar.classList.remove('-translate-x-full');
+            this.dom.sidebarBackdrop.classList.remove('hidden');
+          } else {
+            this.dom.inspectorSidebar.classList.add('-translate-x-full');
+            this.dom.sidebarBackdrop.classList.add('hidden');
+          }
+        } else {
+          this.dom.inspectorSidebar.classList.toggle('hidden');
+          setTimeout(() => this.resizeCanvas(), 50);
+        }
+      }
+
+      setDirty(dirty) {
+        this.hasUnsavedChanges = dirty;
+        this.dom.dirtyDot.classList.toggle('hidden', !dirty);
       }
 
       initAudioContext() {
@@ -402,7 +696,6 @@
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           this.audioCtx = new AudioContext();
 
-          // Create FX chain
           this.gainNode = this.audioCtx.createGain();
           this.bassFilter = this.audioCtx.createBiquadFilter();
           this.midFilter = this.audioCtx.createBiquadFilter();
@@ -426,7 +719,6 @@
         this.trebleFilter.type = 'highshelf';
         this.trebleFilter.frequency.value = 3200;
 
-        // Connect chain: Source -> Bass -> Mid -> Treble -> Gain -> Destination
         this.bassFilter.connect(this.midFilter);
         this.midFilter.connect(this.trebleFilter);
         this.trebleFilter.connect(this.gainNode);
@@ -435,22 +727,41 @@
 
       initEventListeners() {
         window.addEventListener('resize', () => {
-          if (this.audioBuffer) {
-            this.resizeCanvas();
+          if (window.innerWidth >= 768) {
+            this.dom.inspectorSidebar.classList.remove('-translate-x-full');
+            this.dom.sidebarBackdrop.classList.add('hidden');
+          }
+          if (this.audioBuffer) this.resizeCanvas();
+        });
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+          if (this.themeMode === 'auto') {
+            this.applyTheme('auto', true);
           }
         });
 
-        // File loading & Drag and drop
-        this.dom.dropZone.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          this.dom.dropZone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+        document.querySelectorAll('#themeSwitcher .theme-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.applyTheme(btn.dataset.theme, true);
+          });
         });
-        this.dom.dropZone.addEventListener('dragleave', () => {
-          this.dom.dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
-        });
-        this.dom.dropZone.addEventListener('drop', (e) => {
+
+        this.dom.toggleSidebarBtn.addEventListener('click', () => this.toggleSidebar());
+        this.dom.sidebarBackdrop.addEventListener('click', () => this.toggleSidebar());
+
+        // Drag and drop on entire workspace
+        document.body.addEventListener('dragover', (e) => {
           e.preventDefault();
-          this.dom.dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+          this.dom.dropZone.classList.add('ring-2', 'ring-[#007AFF]', 'dark:ring-[#0A84FF]');
+        });
+        document.body.addEventListener('dragleave', (e) => {
+          if (!e.relatedTarget) {
+            this.dom.dropZone.classList.remove('ring-2', 'ring-[#007AFF]', 'dark:ring-[#0A84FF]');
+          }
+        });
+        document.body.addEventListener('drop', (e) => {
+          e.preventDefault();
+          this.dom.dropZone.classList.remove('ring-2', 'ring-[#007AFF]', 'dark:ring-[#0A84FF]');
           if (e.dataTransfer.files.length) this.loadFile(e.dataTransfer.files[0]);
         });
 
@@ -468,32 +779,35 @@
         this.dom.startRecordDropBtn.addEventListener('click', () => this.toggleRecord());
         this.dom.exportBtn.addEventListener('click', () => this.exportAudio());
 
-        // Controls Sliders
+        // Sliders
         this.dom.volumeSlider.addEventListener('input', (e) => {
           const val = e.target.value;
-          this.dom.volumeVal.textContent = `${val}%`;
+          this.dom.volumeVal.textContent = `${val} %`;
           if (this.gainNode) this.gainNode.gain.value = val / 100;
         });
 
         this.dom.speedSlider.addEventListener('input', (e) => {
           const val = e.target.value / 100;
           this.playbackRate = val;
-          this.dom.speedVal.textContent = `${val.toFixed(1)}x`;
+          this.dom.speedVal.textContent = `${val.toFixed(1).replace('.', ',')}×`;
           if (this.sourceNode) this.sourceNode.playbackRate.value = val;
         });
 
         // EQ
         this.dom.bassSlider.addEventListener('input', (e) => {
-          this.dom.bassVal.textContent = `${e.target.value} dB`;
-          if (this.bassFilter) this.bassFilter.gain.value = e.target.value;
+          const v = Number(e.target.value);
+          this.dom.bassVal.textContent = `${v > 0 ? '+' + v : v} dB`;
+          if (this.bassFilter) this.bassFilter.gain.value = v;
         });
         this.dom.midSlider.addEventListener('input', (e) => {
-          this.dom.midVal.textContent = `${e.target.value} dB`;
-          if (this.midFilter) this.midFilter.gain.value = e.target.value;
+          const v = Number(e.target.value);
+          this.dom.midVal.textContent = `${v > 0 ? '+' + v : v} dB`;
+          if (this.midFilter) this.midFilter.gain.value = v;
         });
         this.dom.trebleSlider.addEventListener('input', (e) => {
-          this.dom.trebleVal.textContent = `${e.target.value} dB`;
-          if (this.trebleFilter) this.trebleFilter.gain.value = e.target.value;
+          const v = Number(e.target.value);
+          this.dom.trebleVal.textContent = `${v > 0 ? '+' + v : v} dB`;
+          if (this.trebleFilter) this.trebleFilter.gain.value = v;
         });
         this.dom.resetEqBtn.addEventListener('click', () => {
           this.dom.bassSlider.value = 0;
@@ -516,61 +830,76 @@
         this.dom.silenceBtn.addEventListener('click', () => this.silenceSelection());
         this.dom.undoBtn.addEventListener('click', () => this.undo());
         this.dom.redoBtn.addEventListener('click', () => this.redo());
+        this.dom.undoBtnMobile.addEventListener('click', () => this.undo());
+        this.dom.redoBtnMobile.addEventListener('click', () => this.redo());
 
         // Quick FX
         this.dom.fadeInBtn.addEventListener('click', () => this.applyFade(true));
         this.dom.fadeOutBtn.addEventListener('click', () => this.applyFade(false));
+        this.dom.normalizeBtn.addEventListener('click', () => this.normalizeAudio());
         this.dom.reverseBtn.addEventListener('click', () => this.reverseAudio());
 
         // Zoom
         this.dom.zoomInBtn.addEventListener('click', () => this.setZoom(this.zoom * 1.25));
         this.dom.zoomOutBtn.addEventListener('click', () => this.setZoom(this.zoom / 1.25));
 
-        // Canvas Interaction
-        this.dom.canvas.addEventListener('mousedown', (e) => this.onCanvasMouseDown(e));
-        window.addEventListener('mousemove', (e) => this.onCanvasMouseMove(e));
-        window.addEventListener('mouseup', () => this.onCanvasMouseUp());
+        // Canvas Mouse & Touch Interaction
+        this.dom.canvas.addEventListener('mousedown', (e) => this.onCanvasPointerDown(e.clientX));
+        window.addEventListener('mousemove', (e) => {
+          if (this.isSelecting) this.onCanvasPointerMove(e.clientX);
+        });
+        window.addEventListener('mouseup', () => this.onCanvasPointerUp());
 
-        // Touch Interaction
         this.dom.canvas.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) this.onCanvasMouseDown(e.touches[0]);
-        });
+          if (e.touches.length === 1) this.onCanvasPointerDown(e.touches[0].clientX);
+        }, { passive: true });
         window.addEventListener('touchmove', (e) => {
-          if (this.isSelecting && e.touches.length === 1) this.onCanvasMouseMove(e.touches[0]);
-        });
-        window.addEventListener('touchend', () => this.onCanvasMouseUp());
+          if (this.isSelecting && e.touches.length === 1) this.onCanvasPointerMove(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchend', () => this.onCanvasPointerUp());
 
-        // Keyboard Shortcuts
+        // Apple Standard Keyboard Shortcuts
         window.addEventListener('keydown', (e) => {
-          if (e.target.tagName === 'INPUT') return;
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+          const mod = e.ctrlKey || e.metaKey;
+
           if (e.code === 'Space') {
             e.preventDefault();
             this.togglePlay();
           } else if (e.key === 'Delete' || e.key === 'Backspace') {
-            if (this.hasSelection()) this.deleteSelection();
-          } else if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-            e.preventDefault();
-            this.undo();
-          } else if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+            if (this.hasSelection()) {
+              e.preventDefault();
+              this.deleteSelection();
+            }
+          } else if (mod && e.shiftKey && e.key.toLowerCase() === 'z') {
             e.preventDefault();
             this.redo();
-          } else if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+          } else if (mod && e.key.toLowerCase() === 'z') {
+            e.preventDefault();
+            this.undo();
+          } else if (mod && e.key.toLowerCase() === 'y') {
+            e.preventDefault();
+            this.redo();
+          } else if (mod && e.key.toLowerCase() === 'c') {
             e.preventDefault();
             this.copySelection();
-          } else if ((e.ctrlKey || e.metaKey) && e.key === 'x') {
+          } else if (mod && e.key.toLowerCase() === 'x') {
             e.preventDefault();
             this.cutSelection();
-          } else if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+          } else if (mod && e.key.toLowerCase() === 'v') {
             e.preventDefault();
             this.pasteSelection();
-          } else if (e.key === 'r' || e.key === 'R') {
-            this.toggleRecord();
+          } else if (mod && e.key.toLowerCase() === 'i') {
+            e.preventDefault();
+            this.toggleSidebar();
+          } else if (e.key.toLowerCase() === 'l') {
+            this.toggleLoop();
           }
         });
       }
 
       confirmNewProject() {
-        if (!this.audioBuffer) {
+        if (!this.audioBuffer || !this.hasUnsavedChanges) {
           this.resetProject();
           return;
         }
@@ -579,32 +908,28 @@
         if (!modal) {
           modal = document.createElement('div');
           modal.id = 'newProjectModal';
-          modal.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50';
+          modal.setAttribute('role', 'dialog');
+          modal.setAttribute('aria-modal', 'true');
+          modal.className = 'fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50';
           modal.innerHTML = `
-            <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200">
-              <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mb-4 text-xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-              </div>
-              <h3 class="text-lg font-bold text-slate-900 mb-2">Nouveau projet</h3>
-              <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                Êtes-vous sûr de vouloir commencer un nouveau projet ? Toutes les modifications non exportées seront perdues.
+            <div class="animate-apple-modal bg-white dark:bg-[#2C2C2E] rounded-2xl p-6 max-w-[320px] w-full shadow-2xl border border-black/[0.08] dark:border-white/[0.12] text-center">
+              <h3 class="text-[17px] font-semibold tracking-tight mb-1.5">Effacer le projet actuel ?</h3>
+              <p class="text-[13px] text-[#86868B] dark:text-[#98989D] mb-5 leading-snug">
+                Vos modifications non exportées seront définitivement supprimées.
               </p>
-              <div class="flex gap-3 justify-end">
-                <button id="cancelNewProject" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl text-sm transition">
-                  Annuler
+              <div class="flex flex-col gap-2">
+                <button id="confirmNewProject" class="w-full py-2.5 px-4 rounded-xl bg-[#FF3B30] dark:bg-[#FF453A] hover:brightness-105 text-white font-semibold text-[14px] transition">
+                  Nouveau projet
                 </button>
-                <button id="confirmNewProject" class="bg-red-600 hover:bg-red-500 text-white font-medium py-2.5 px-4 rounded-xl text-sm transition shadow-md shadow-red-600/20">
-                  Oui, réinitialiser
+                <button id="cancelNewProject" class="w-full py-2.5 px-4 rounded-xl bg-black/[0.05] dark:bg-white/[0.1] hover:bg-black/[0.09] dark:hover:bg-white/[0.15] font-medium text-[14px] transition">
+                  Annuler
                 </button>
               </div>
             </div>
           `;
           document.body.appendChild(modal);
 
-          document.getElementById('cancelNewProject').addEventListener('click', () => {
-            modal.remove();
-          });
-
+          document.getElementById('cancelNewProject').addEventListener('click', () => modal.remove());
           document.getElementById('confirmNewProject').addEventListener('click', () => {
             modal.remove();
             this.resetProject();
@@ -622,22 +947,26 @@
         this.clipboardBuffer = null;
         this.selection = { start: 0, end: 0 };
         this.pauseOffset = 0;
+        this.zoom = 1.0;
+        this.dom.zoomLevel.textContent = '100 %';
+        this.projectName = 'Nouvel enregistrement';
+        this.dom.projectTitle.textContent = this.projectName;
+        this.setDirty(false);
 
         this.dom.resetEqBtn.click();
 
         this.dom.dropZone.classList.remove('hidden');
         this.dom.waveformWrapper.classList.add('hidden');
-
         this.dom.fileInput.value = '';
 
         this.updateUIControls(false);
         this.updateUndoRedoBtns();
-        this.showToast("Projet réinitialisé");
+        this.updateStatus('Prêt à enregistrer ou importer', 'ready');
       }
 
       async loadFile(file) {
         this.initAudioContext();
-        this.showToast(`Chargement de ${file.name}...`);
+        this.updateStatus(`Importation de « ${file.name} »…`, 'busy');
         
         try {
           const arrayBuffer = await file.arrayBuffer();
@@ -647,20 +976,25 @@
           this.audioBuffer = decodedData;
           this.selection = { start: 0, end: 0 };
           this.pauseOffset = 0;
+          this.zoom = 1.0;
+          this.dom.zoomLevel.textContent = '100 %';
+
+          this.projectName = file.name.replace(/\.[^/.]+$/, "");
+          this.dom.projectTitle.textContent = this.projectName;
+          this.setDirty(false);
           
           this.dom.dropZone.classList.add('hidden');
           this.dom.waveformWrapper.classList.remove('hidden');
           
           this.updateUIControls(true);
+          this.updateStatus(`${this.audioBuffer.numberOfChannels === 2 ? 'Stéréo' : 'Mono'} • ${Math.round(this.audioBuffer.sampleRate / 1000)} kHz`, 'ready');
           
-          setTimeout(() => {
-            this.resizeCanvas();
-          }, 50);
-
-          this.showToast("Audio chargé avec succès !");
+          setTimeout(() => this.resizeCanvas(), 40);
+          this.showToast(`« ${file.name} » importé`);
         } catch (err) {
           console.error(err);
-          this.showToast("Erreur lors du décodage du fichier audio", "error");
+          this.updateStatus('Erreur de lecture du fichier', 'error');
+          this.showToast("Format audio non pris en charge", "error");
         }
       }
 
@@ -669,7 +1003,7 @@
         if (this.isRecording) {
           this.stopRecording();
         } else {
-          this.startRecording();
+          await this.startRecording();
         }
       }
 
@@ -678,24 +1012,21 @@
         
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            throw new Error("L'accès au microphone n'est pas supporté par ce navigateur.");
+            throw new Error("Microphone non disponible.");
           }
 
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          
           if (this.isPlaying) this.stop();
 
           this.mediaRecorder = new MediaRecorder(stream);
           this.audioChunks = [];
 
           this.mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) {
-              this.audioChunks.push(e.data);
-            }
+            if (e.data.size > 0) this.audioChunks.push(e.data);
           };
 
           this.mediaRecorder.onstop = async () => {
-            const audioBlob = new Blob(this.audioChunks, { type: 'audio/wav' });
+            const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
             const arrayBuffer = await audioBlob.arrayBuffer();
             const decodedData = await this.audioCtx.decodeAudioData(arrayBuffer);
 
@@ -703,17 +1034,22 @@
             this.audioBuffer = decodedData;
             this.selection = { start: 0, end: 0 };
             this.pauseOffset = 0;
+            this.zoom = 1.0;
+            this.dom.zoomLevel.textContent = '100 %';
+
+            const now = new Date();
+            this.projectName = `Mémo ${now.toLocaleDateString('fr-CA')} ${now.getHours()}h${now.getMinutes().toString().padStart(2, '0')}`;
+            this.dom.projectTitle.textContent = this.projectName;
+            this.setDirty(true);
 
             this.dom.dropZone.classList.add('hidden');
             this.dom.waveformWrapper.classList.remove('hidden');
 
             this.updateUIControls(true);
+            this.updateStatus(`${this.audioBuffer.numberOfChannels === 2 ? 'Stéréo' : 'Mono'} • ${Math.round(this.audioBuffer.sampleRate / 1000)} kHz`, 'ready');
             
-            setTimeout(() => {
-              this.resizeCanvas();
-            }, 50);
-
-            this.showToast("Enregistrement importé dans l'éditeur !");
+            setTimeout(() => this.resizeCanvas(), 40);
+            this.showToast("Enregistrement terminé");
 
             stream.getTracks().forEach(track => track.stop());
           };
@@ -722,26 +1058,23 @@
           this.isRecording = true;
           this.recordingStartTime = Date.now();
 
-          this.dom.recordBtn.classList.add('animate-pulse', 'bg-red-700');
-          this.dom.recordIcon.className = 'fa-solid fa-square';
-          this.dom.recordText.textContent = 'Arrêter (00:00)';
+          this.dom.recordDot.classList.add('animate-ping');
+          this.dom.recordText.textContent = '00:00';
+          this.updateStatus('Enregistrement en cours…', 'recording');
 
           this.recordingTimerInterval = setInterval(() => {
             const elapsedSec = Math.floor((Date.now() - this.recordingStartTime) / 1000);
             const m = Math.floor(elapsedSec / 60).toString().padStart(2, '0');
             const s = (elapsedSec % 60).toString().padStart(2, '0');
-            this.dom.recordText.textContent = `Arrêter (${m}:${s})`;
-          }, 1000);
-
-          this.showToast("Enregistrement en cours...");
+            this.dom.recordText.textContent = `${m}:${s}`;
+          }, 250);
 
         } catch (err) {
-          console.error("Erreur d'accès au microphone:", err);
-          
+          console.error("Erreur micro:", err);
           if (window.self !== window.top) {
             this.showIframeBlockedModal();
           } else {
-            this.showToast("Accès au micro refusé ou non disponible", "error");
+            this.showToast("Autorisez l'accès au microphone dans votre navigateur", "error");
           }
         }
       }
@@ -749,42 +1082,36 @@
       showIframeBlockedModal() {
         let modal = document.getElementById('iframePermissionModal');
         if (!modal) {
-          // Build Data URL of the whole page so opening in new tab actually works!
           const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
           const dataUrl = "data:text/html;charset=utf-8," + encodeURIComponent(fullHtml);
 
           modal = document.createElement('div');
           modal.id = 'iframePermissionModal';
-          modal.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50';
+          modal.setAttribute('role', 'dialog');
+          modal.setAttribute('aria-modal', 'true');
+          modal.className = 'fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50';
           modal.innerHTML = `
-            <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200">
-              <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4 text-xl">
+            <div class="animate-apple-modal bg-white dark:bg-[#2C2C2E] rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-black/[0.08] dark:border-white/[0.12] text-center">
+              <div class="w-12 h-12 rounded-full bg-[#FF3B30]/10 text-[#FF3B30] flex items-center justify-center mx-auto mb-3 text-xl">
                 <i class="fa-solid fa-microphone-slash"></i>
               </div>
-              <h3 class="text-lg font-bold text-slate-900 mb-2">Accès au microphone bloqué par l'hôte</h3>
-              <p class="text-sm text-slate-600 mb-4 leading-relaxed">
-                Google Sites bloque l'accès direct au microphone à l'intérieur de sa fenêtre d'intégration.
+              <h3 class="text-[17px] font-semibold tracking-tight mb-1.5">Microphone bloqué</h3>
+              <p class="text-[13px] text-[#86868B] dark:text-[#98989D] mb-5 leading-relaxed">
+                Cette page intégrée restreint l'accès au microphone. Ouvrez L'Enregistreur dans un onglet dédié pour enregistrer.
               </p>
-              <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                Cliquez sur le bouton ci-dessous pour ouvrir l'application complète dans un onglet autonome.
-              </p>
-              <div class="flex gap-3 justify-end">
-                <button id="closeIframeModal" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl text-sm transition">
-                  Fermer
+              <div class="flex flex-col gap-2">
+                <button id="openStandaloneBtn" class="w-full py-2.5 px-4 rounded-xl bg-[#007AFF] dark:bg-[#0A84FF] hover:brightness-105 text-white font-semibold text-[14px] transition">
+                  Ouvrir dans un nouvel onglet
                 </button>
-                <button id="openStandaloneBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 px-4 rounded-xl text-sm transition flex items-center gap-2 shadow-md shadow-indigo-600/20">
-                  <i class="fa-solid fa-up-right-from-square"></i>
-                  <span>Ouvrir dans un nouvel onglet</span>
+                <button id="closeIframeModal" class="w-full py-2.5 px-4 rounded-xl bg-black/[0.05] dark:bg-white/[0.1] hover:bg-black/[0.09] font-medium text-[14px] transition">
+                  Fermer
                 </button>
               </div>
             </div>
           `;
           document.body.appendChild(modal);
 
-          document.getElementById('closeIframeModal').addEventListener('click', () => {
-            modal.remove();
-          });
-
+          document.getElementById('closeIframeModal').addEventListener('click', () => modal.remove());
           document.getElementById('openStandaloneBtn').addEventListener('click', () => {
             const newWin = window.open();
             if (newWin) {
@@ -807,8 +1134,7 @@
           this.mediaRecorder.stop();
         }
 
-        this.dom.recordBtn.classList.remove('animate-pulse', 'bg-red-700');
-        this.dom.recordIcon.className = 'fa-solid fa-microphone';
+        this.dom.recordDot.classList.remove('animate-ping');
         this.dom.recordText.textContent = 'Enregistrer';
       }
 
@@ -831,13 +1157,11 @@
         this.sourceNode = this.audioCtx.createBufferSource();
         this.sourceNode.buffer = this.audioBuffer;
         this.sourceNode.playbackRate.value = this.playbackRate;
-
         this.sourceNode.connect(this.bassFilter);
 
         let startPos = offset !== null ? offset : this.pauseOffset;
-        
         if (this.hasSelection() && offset === null) {
-          startPos = this.selection.start;
+          startPos = Math.min(this.selection.start, this.selection.end);
         }
 
         if (startPos >= this.audioBuffer.duration) startPos = 0;
@@ -847,14 +1171,14 @@
         this.isPlaying = true;
 
         this.dom.playIcon.className = 'fa-solid fa-pause';
-        this.updateStatus('Lecture en cours...');
+        this.updateStatus('Lecture en cours', 'playing');
 
         this.animatePlayback();
 
         this.sourceNode.onended = () => {
           if (this.isPlaying) {
             if (this.isLooping) {
-              this.play(this.hasSelection() ? this.selection.start : 0);
+              this.play(this.hasSelection() ? Math.min(this.selection.start, this.selection.end) : 0);
             } else {
               this.stop();
             }
@@ -868,16 +1192,17 @@
         this.stopSource();
         this.isPlaying = false;
         this.dom.playIcon.className = 'fa-solid fa-play ml-0.5';
-        this.updateStatus('En pause');
+        this.updateStatus('En pause', 'ready');
       }
 
       stop() {
-        this.pauseOffset = 0;
+        this.pauseOffset = this.hasSelection() ? Math.min(this.selection.start, this.selection.end) : 0;
         this.stopSource();
         this.isPlaying = false;
         this.dom.playIcon.className = 'fa-solid fa-play ml-0.5';
+        this.dom.currentTime.textContent = this.formatTime(this.pauseOffset);
         this.drawWaveform();
-        this.updateStatus('Prêt');
+        this.updateStatus(`${this.audioBuffer.numberOfChannels === 2 ? 'Stéréo' : 'Mono'} • ${Math.round(this.audioBuffer.sampleRate / 1000)} kHz`, 'ready');
       }
 
       stopSource() {
@@ -891,13 +1216,16 @@
       }
 
       toggleLoop() {
+        if (!this.audioBuffer) return;
         this.isLooping = !this.isLooping;
         if (this.isLooping) {
-          this.dom.loopBtn.classList.add('bg-indigo-100', 'text-indigo-600', 'border-indigo-300');
-          this.showToast("Mode boucle activé");
+          this.dom.loopBtn.classList.add('bg-[#007AFF]/15', 'dark:bg-[#0A84FF]/20', 'text-[#007AFF]', 'dark:text-[#0A84FF]');
+          this.dom.loopBtn.classList.remove('text-[#86868B]', 'dark:text-[#98989D]');
+          this.showToast("Boucle activée");
         } else {
-          this.dom.loopBtn.classList.remove('bg-indigo-100', 'text-indigo-600', 'border-indigo-300');
-          this.showToast("Mode boucle désactivé");
+          this.dom.loopBtn.classList.remove('bg-[#007AFF]/15', 'dark:bg-[#0A84FF]/20', 'text-[#007AFF]', 'dark:text-[#0A84FF]');
+          this.dom.loopBtn.classList.add('text-[#86868B]', 'dark:text-[#98989D]');
+          this.showToast("Boucle désactivée");
         }
       }
 
@@ -914,10 +1242,12 @@
         if (!this.isPlaying) return;
 
         const current = this.getCurrentPlaybackTime();
+        const selEnd = Math.max(this.selection.start, this.selection.end);
+        const selStart = Math.min(this.selection.start, this.selection.end);
         
-        if (this.hasSelection() && current >= this.selection.end) {
+        if (this.hasSelection() && current >= selEnd) {
           if (this.isLooping) {
-            this.play(this.selection.start);
+            this.play(selStart);
             return;
           } else {
             this.stop();
@@ -945,7 +1275,7 @@
         }
 
         this.undoStack.push(clone);
-        if (this.undoStack.length > 10) this.undoStack.shift();
+        if (this.undoStack.length > 15) this.undoStack.shift();
         this.redoStack = [];
         this.updateUndoRedoBtns();
       }
@@ -977,11 +1307,15 @@
       }
 
       updateUndoRedoBtns() {
-        this.dom.undoBtn.disabled = this.undoStack.length === 0;
-        this.dom.redoBtn.disabled = this.redoStack.length === 0;
+        const canUndo = this.undoStack.length > 0;
+        const canRedo = this.redoStack.length > 0;
+        this.dom.undoBtn.disabled = !canUndo;
+        this.dom.redoBtn.disabled = !canRedo;
+        this.dom.undoBtnMobile.disabled = !canUndo;
+        this.dom.redoBtnMobile.disabled = !canRedo;
       }
 
-      // EDITING
+      // EDITING OPERATIONS
       hasSelection() {
         return Math.abs(this.selection.end - this.selection.start) > 0.01;
       }
@@ -1007,7 +1341,7 @@
         const newLength = oldLength - cutLength;
 
         if (newLength <= 0) {
-          this.showToast("Impossible d'effacer tout l'audio", "error");
+          this.showToast("Impossible de supprimer la totalité de la piste", "error");
           return;
         }
 
@@ -1026,17 +1360,19 @@
         }
 
         this.audioBuffer = newBuffer;
+        this.pauseOffset = Math.min(this.selection.start, this.selection.end);
         this.selection = { start: 0, end: 0 };
+        this.setDirty(true);
         this.drawWaveform();
         this.updateUIControls(true);
-        this.showToast("Sélection supprimée");
+        this.showToast("Passage supprimé");
       }
 
       cutSelection() {
         if (!this.hasSelection()) return;
         this.copySelection();
         this.deleteSelection();
-        this.showToast("Sélection coupée dans le presse-papier");
+        this.showToast("Passage coupé");
       }
 
       copySelection() {
@@ -1058,7 +1394,7 @@
         }
 
         this.dom.pasteBtn.disabled = false;
-        this.showToast("Sélection copiée");
+        this.showToast("Passage copié");
       }
 
       pasteSelection() {
@@ -1091,9 +1427,10 @@
 
         this.audioBuffer = newBuffer;
         this.selection = { start: 0, end: 0 };
+        this.setDirty(true);
         this.drawWaveform();
         this.updateUIControls(true);
-        this.showToast("Audio collé");
+        this.showToast("Passage collé");
       }
 
       cropSelection() {
@@ -1118,10 +1455,12 @@
         }
 
         this.audioBuffer = newBuffer;
+        this.pauseOffset = 0;
         this.selection = { start: 0, end: 0 };
+        this.setDirty(true);
         this.drawWaveform();
         this.updateUIControls(true);
-        this.showToast("Audio rogné à la sélection");
+        this.showToast("Piste rognée");
       }
 
       silenceSelection() {
@@ -1137,6 +1476,7 @@
           }
         }
 
+        this.setDirty(true);
         this.drawWaveform();
         this.showToast("Silence appliqué");
       }
@@ -1144,7 +1484,7 @@
       applyFade(isFadeIn = true) {
         const sel = this.getSelectionSamples();
         if (!sel) {
-          this.showToast("Veuillez sélectionner une zone pour le fondu", "error");
+          this.showToast("Sélectionnez d'abord une zone", "error");
           return;
         }
 
@@ -1159,8 +1499,42 @@
           }
         }
 
+        this.setDirty(true);
         this.drawWaveform();
-        this.showToast(isFadeIn ? "Fade In appliqué" : "Fade Out appliqué");
+        this.showToast(isFadeIn ? "Fondu d'entrée appliqué" : "Fondu de sortie appliqué");
+      }
+
+      normalizeAudio() {
+        if (!this.audioBuffer) return;
+        this.saveHistory();
+
+        const sel = this.getSelectionSamples();
+        const start = sel ? sel.start : 0;
+        const end = sel ? sel.end : this.audioBuffer.length;
+
+        let peak = 0;
+        for (let ch = 0; ch < this.audioBuffer.numberOfChannels; ch++) {
+          const data = this.audioBuffer.getChannelData(ch);
+          for (let i = start; i < end; i++) {
+            const abs = Math.abs(data[i]);
+            if (abs > peak) peak = abs;
+          }
+        }
+
+        if (peak > 0 && peak < 0.99) {
+          const ratio = 0.98 / peak;
+          for (let ch = 0; ch < this.audioBuffer.numberOfChannels; ch++) {
+            const data = this.audioBuffer.getChannelData(ch);
+            for (let i = start; i < end; i++) {
+              data[i] *= ratio;
+            }
+          }
+          this.setDirty(true);
+          this.drawWaveform();
+          this.showToast("Volume normalisé à -0,2 dB");
+        } else {
+          this.showToast("Le niveau sonore est déjà optimal");
+        }
       }
 
       reverseAudio() {
@@ -1177,11 +1551,12 @@
           Array.prototype.reverse.call(segment);
         }
 
+        this.setDirty(true);
         this.drawWaveform();
-        this.showToast("Audio inversé");
+        this.showToast("Sens de lecture inversé");
       }
 
-      // CANVAS RENDERING
+      // CANVAS RENDERING (High-DPI Retina Crispness)
       resizeCanvas() {
         const container = this.dom.waveformWrapper;
         if (!container || container.classList.contains('hidden')) return;
@@ -1201,8 +1576,8 @@
       }
 
       setZoom(level) {
-        this.zoom = Math.max(1.0, Math.min(10.0, level));
-        this.dom.zoomLevel.textContent = `${Math.round(this.zoom * 100)}%`;
+        this.zoom = Math.max(1.0, Math.min(12.0, level));
+        this.dom.zoomLevel.textContent = `${Math.round(this.zoom * 100)} %`;
         this.drawWaveform();
       }
 
@@ -1212,6 +1587,8 @@
         const width = this.dom.canvas.width;
         const height = this.dom.canvas.height;
         const ctx = this.ctx;
+        const dpr = window.devicePixelRatio || 1;
+        const colors = this.getThemeColors();
 
         if (width === 0 || height === 0) return;
 
@@ -1221,81 +1598,87 @@
         const step = Math.ceil(data.length / (width * this.zoom));
         const amp = height / 2;
 
-        // Background grid
-        ctx.fillStyle = '#ffffff';
+        // Background
+        ctx.fillStyle = colors.bg;
         ctx.fillRect(0, 0, width, height);
 
-        ctx.strokeStyle = '#f1f5f9';
-        ctx.lineWidth = 1;
-        for (let y = 0; y < height; y += 20) {
+        // Subtle horizontal dB guides
+        ctx.strokeStyle = colors.grid;
+        ctx.lineWidth = 1 * dpr;
+        [0.25, 0.75].forEach(ratio => {
           ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(width, y);
+          ctx.moveTo(0, height * ratio);
+          ctx.lineTo(width, height * ratio);
           ctx.stroke();
-        }
+        });
 
-        // Center zero line
-        ctx.strokeStyle = '#cbd5e1';
+        // Center zero-crossing line
+        ctx.strokeStyle = colors.centerLine;
         ctx.beginPath();
         ctx.moveTo(0, amp);
         ctx.lineTo(width, amp);
         ctx.stroke();
 
-        // Draw Selection highlight
+        // Draw Selection Region
         if (this.hasSelection()) {
           const startX = (Math.min(this.selection.start, this.selection.end) / this.audioBuffer.duration) * width * this.zoom;
           const endX = (Math.max(this.selection.start, this.selection.end) / this.audioBuffer.duration) * width * this.zoom;
 
-          ctx.fillStyle = 'rgba(79, 70, 229, 0.15)';
+          ctx.fillStyle = colors.selFill;
           ctx.fillRect(startX, 0, endX - startX, height);
 
-          ctx.strokeStyle = '#4f46e5';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = colors.selStroke;
+          ctx.lineWidth = 1.5 * dpr;
           ctx.beginPath();
           ctx.moveTo(startX, 0); ctx.lineTo(startX, height);
           ctx.moveTo(endX, 0); ctx.lineTo(endX, height);
           ctx.stroke();
         }
 
-        // Draw Waveform Bars
-        ctx.fillStyle = '#4f46e5';
-        for (let i = 0; i < width; i++) {
-          let min = 1.0;
-          let max = -1.0;
-          
-          const sampleOffset = Math.floor(i * step);
-          for (let j = 0; j < step; j += 5) {
+        // Draw Rounded Apple Voice Memos Style Waveform Bars
+        ctx.fillStyle = colors.wave;
+        const barWidth = Math.max(2 * dpr, Math.round(2.5 * dpr));
+        const barGap = Math.max(1 * dpr, Math.round(1.5 * dpr));
+        const pitch = barWidth + barGap;
+
+        for (let x = 0; x < width; x += pitch) {
+          let peak = 0;
+          const sampleOffset = Math.floor(x * step);
+          const stride = Math.max(1, Math.floor(step / 16));
+          for (let j = 0; j < step; j += stride) {
             const datum = data[sampleOffset + j];
             if (datum !== undefined) {
-              if (datum < min) min = datum;
-              if (datum > max) max = datum;
+              const abs = Math.abs(datum);
+              if (abs > peak) peak = abs;
             }
           }
 
-          if (min === 1.0 && max === -1.0) {
-            min = 0; max = 0;
+          const barHeight = Math.max(2 * dpr, peak * (height * 0.84));
+          const y = amp - (barHeight / 2);
+
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(x, y, barWidth, barHeight, barWidth / 2);
+          } else {
+            ctx.rect(x, y, barWidth, barHeight);
           }
-
-          const y1 = (1 + min) * amp;
-          const y2 = (1 + max) * amp;
-
-          ctx.fillRect(i, y1, 1, Math.max(1, y2 - y1));
+          ctx.fill();
         }
 
-        // Playhead Cursor Line
+        // Playhead Cursor Line + Cap
         const currentPos = this.getCurrentPlaybackTime();
         const playheadX = (currentPos / this.audioBuffer.duration) * width * this.zoom;
 
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = colors.playhead;
+        ctx.lineWidth = 1.75 * dpr;
         ctx.beginPath();
         ctx.moveTo(playheadX, 0);
         ctx.lineTo(playheadX, height);
         ctx.stroke();
 
-        ctx.fillStyle = '#ef4444';
+        ctx.fillStyle = colors.playhead;
         ctx.beginPath();
-        ctx.arc(playheadX, 6, 5, 0, Math.PI * 2);
+        ctx.arc(playheadX, 5 * dpr, 4.5 * dpr, 0, Math.PI * 2);
         ctx.fill();
 
         this.drawRuler();
@@ -1308,36 +1691,41 @@
         const height = this.dom.rulerCanvas.height;
         const ctx = this.rulerCtx;
         const duration = this.audioBuffer.duration;
+        const dpr = window.devicePixelRatio || 1;
+        const colors = this.getThemeColors();
 
         ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = colors.rulerBg;
         ctx.fillRect(0, 0, width, height);
 
-        ctx.fillStyle = '#64748b';
-        ctx.font = `${Math.round(10 * (window.devicePixelRatio || 1))}px Inter, sans-serif`;
+        ctx.fillStyle = colors.rulerText;
+        ctx.font = `500 ${Math.round(10 * dpr)}px -apple-system, BlinkMacSystemFont, "SF Mono", monospace`;
 
-        const numTicks = Math.max(4, Math.floor(width / 100));
+        const numTicks = Math.max(4, Math.floor(width / (110 * dpr)));
         for (let i = 0; i <= numTicks; i++) {
           const x = (i / numTicks) * width;
           const timeSec = (i / numTicks) * (duration / this.zoom);
 
-          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeStyle = colors.rulerTick;
+          ctx.lineWidth = 1 * dpr;
           ctx.beginPath();
-          ctx.moveTo(x, height - 8);
+          ctx.moveTo(x, height - (7 * dpr));
           ctx.lineTo(x, height);
           ctx.stroke();
 
-          ctx.fillText(this.formatTimeShort(timeSec), x + 4, height - 10);
+          if (i < numTicks) {
+            ctx.fillText(this.formatTimeShort(timeSec), x + (5 * dpr), height - (9 * dpr));
+          }
         }
       }
 
-      onCanvasMouseDown(e) {
+      onCanvasPointerDown(clientX) {
         if (!this.audioBuffer) return;
 
         const rect = this.dom.canvas.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
+        const clickX = Math.max(0, Math.min(rect.width, clientX - rect.left));
         const relativeX = clickX / rect.width;
-        const clickedTime = (relativeX * this.audioBuffer.duration) / this.zoom;
+        const clickedTime = Math.min(this.audioBuffer.duration, (relativeX * this.audioBuffer.duration) / this.zoom);
 
         this.isSelecting = true;
         this.dragStart = clickedTime;
@@ -1350,23 +1738,24 @@
           this.dom.currentTime.textContent = this.formatTime(clickedTime);
         }
 
+        this.updateSelectionButtons();
         this.drawWaveform();
       }
 
-      onCanvasMouseMove(e) {
+      onCanvasPointerMove(clientX) {
         if (!this.isSelecting || !this.audioBuffer) return;
 
         const rect = this.dom.canvas.getBoundingClientRect();
-        const moveX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const moveX = Math.max(0, Math.min(rect.width, clientX - rect.left));
         const relativeX = moveX / rect.width;
-        const currentTime = (relativeX * this.audioBuffer.duration) / this.zoom;
+        const currentTime = Math.min(this.audioBuffer.duration, (relativeX * this.audioBuffer.duration) / this.zoom);
 
         this.selection.end = currentTime;
         this.updateSelectionButtons();
         this.drawWaveform();
       }
 
-      onCanvasMouseUp() {
+      onCanvasPointerUp() {
         if (this.isSelecting) {
           this.isSelecting = false;
           this.updateSelectionButtons();
@@ -1377,7 +1766,10 @@
         const hasSel = this.hasSelection();
         const duration = hasSel ? Math.abs(this.selection.end - this.selection.start) : 0;
 
-        this.dom.selectionDuration.textContent = `${duration.toFixed(2)}s`;
+        this.dom.selectionDuration.textContent = hasSel ? `${duration.toFixed(2).replace('.', ',')} s` : 'Aucune';
+        if (this.dom.selectionHint) {
+          this.dom.selectionHint.classList.toggle('opacity-0', hasSel);
+        }
 
         this.dom.cutBtn.disabled = !hasSel;
         this.dom.copyBtn.disabled = !hasSel;
@@ -1388,12 +1780,10 @@
         this.dom.fadeOutBtn.disabled = !hasSel;
       }
 
-      // EXPORT AUDIO (WAV or MP3)
+      // EXPORT AUDIO
       exportAudio() {
         if (!this.audioBuffer) return;
-
         const format = this.dom.exportFormat.value || 'mp3';
-        
         if (format === 'wav') {
           this.exportWAV();
         } else {
@@ -1402,23 +1792,22 @@
       }
 
       exportWAV() {
-        this.showToast("Génération du fichier WAV...");
-        
+        this.showToast("Exportation WAV en cours…");
         setTimeout(() => {
           const wavBlob = this.bufferToWave(this.audioBuffer, this.audioBuffer.length);
-          this.downloadBlob(wavBlob, `edition_audio_${Date.now()}.wav`);
-          this.showToast("Exportation WAV terminée !");
-        }, 100);
+          this.downloadBlob(wavBlob, `${this.projectName}.wav`);
+          this.setDirty(false);
+          this.showToast("Fichier WAV exporté");
+        }, 60);
       }
 
       exportMP3() {
-        this.showToast("Encodage du fichier MP3...");
-
+        this.showToast("Encodage MP3 en cours…");
         setTimeout(() => {
           try {
             const channels = this.audioBuffer.numberOfChannels;
             const sampleRate = this.audioBuffer.sampleRate;
-            const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, 128); // 128kbps
+            const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, 128);
             const mp3Data = [];
 
             const sampleBlockSize = 1152;
@@ -1426,7 +1815,6 @@
             const right = channels > 1 ? this.audioBuffer.getChannelData(1) : left;
             const samplesCount = left.length;
 
-            // Convert Float32 [-1.0, 1.0] to Int16 [-32768, 32767]
             const leftInt16 = new Int16Array(samplesCount);
             const rightInt16 = new Int16Array(samplesCount);
 
@@ -1447,26 +1835,21 @@
               } else {
                 mp3buf = mp3encoder.encodeBuffer(leftChunk);
               }
-              if (mp3buf.length > 0) {
-                mp3Data.push(mp3buf);
-              }
+              if (mp3buf.length > 0) mp3Data.push(mp3buf);
             }
 
             const mp3buf = mp3encoder.flush();
-            if (mp3buf.length > 0) {
-              mp3Data.push(mp3buf);
-            }
+            if (mp3buf.length > 0) mp3Data.push(mp3buf);
 
             const mp3Blob = new Blob(mp3Data, { type: 'audio/mp3' });
-            this.downloadBlob(mp3Blob, `edition_audio_${Date.now()}.mp3`);
-            this.showToast("Exportation MP3 terminée !");
-
+            this.downloadBlob(mp3Blob, `${this.projectName}.mp3`);
+            this.setDirty(false);
+            this.showToast("Fichier MP3 exporté");
           } catch (err) {
             console.error("Erreur d'encodage MP3:", err);
-            this.showToast("Échec de l'encodage MP3, exportation en WAV...", "error");
             this.exportWAV();
           }
-        }, 100);
+        }, 60);
       }
 
       downloadBlob(blob, filename) {
@@ -1477,7 +1860,6 @@
         a.download = filename;
         document.body.appendChild(a);
         a.click();
-        
         setTimeout(() => {
           document.body.removeChild(a);
           window.URL.revokeObjectURL(url);
@@ -1494,31 +1876,21 @@
         let offset = 0;
         let pos = 0;
 
-        function setUint16(data) {
-          view.setUint16(pos, data, true);
-          pos += 2;
-        }
+        const setUint16 = (data) => { view.setUint16(pos, data, true); pos += 2; };
+        const setUint32 = (data) => { view.setUint32(pos, data, true); pos += 4; };
 
-        function setUint32(data) {
-          view.setUint32(pos, data, true);
-          pos += 4;
-        }
-
-        // WAV Header
-        setUint32(0x46464952); // "RIFF"
+        setUint32(0x46464952);
         setUint32(length - 8);
-        setUint32(0x45564157); // "WAVE"
-
-        setUint32(0x20746d66); // "fmt " chunk
+        setUint32(0x45564157);
+        setUint32(0x20746d66);
         setUint32(16);
-        setUint16(1);          // PCM
+        setUint16(1);
         setUint16(numOfChan);
         setUint32(abuffer.sampleRate);
         setUint32(abuffer.sampleRate * 2 * numOfChan);
         setUint16(numOfChan * 2);
         setUint16(16);
-
-        setUint32(0x61746164); // "data" chunk
+        setUint32(0x61746164);
         setUint32(length - pos - 4);
 
         for (let i = 0; i < abuffer.numberOfChannels; i++) {
@@ -1538,7 +1910,7 @@
         return new Blob([buffer], { type: "audio/wav" });
       }
 
-      // HELPER METHODS
+      // UI HELPERS
       updateUIControls(hasAudio) {
         this.dom.playBtn.disabled = !hasAudio;
         this.dom.stopBtn.disabled = !hasAudio;
@@ -1546,28 +1918,40 @@
         this.dom.exportBtn.disabled = !hasAudio;
         this.dom.zoomInBtn.disabled = !hasAudio;
         this.dom.zoomOutBtn.disabled = !hasAudio;
+        this.dom.normalizeBtn.disabled = !hasAudio;
         this.dom.reverseBtn.disabled = !hasAudio;
 
         if (hasAudio) {
           this.dom.totalTime.textContent = this.formatTime(this.audioBuffer.duration);
         } else {
-          this.dom.currentTime.textContent = '00:00.00';
-          this.dom.totalTime.textContent = '00:00.00';
-          this.dom.selectionDuration.textContent = '0.00s';
+          this.dom.currentTime.textContent = '00:00,00';
+          this.dom.totalTime.textContent = '00:00,00';
+          this.dom.selectionDuration.textContent = 'Aucune';
         }
 
         this.updateSelectionButtons();
       }
 
-      updateStatus(text) {
+      updateStatus(text, state = 'ready') {
         this.dom.statusText.textContent = text;
+        const dot = this.dom.statusDot;
+        dot.className = 'w-1.5 h-1.5 rounded-full transition-colors';
+        if (state === 'recording') {
+          dot.classList.add('bg-[#FF3B30]', 'dark:bg-[#FF453A]', 'animate-pulse');
+        } else if (state === 'playing') {
+          dot.classList.add('bg-[#007AFF]', 'dark:bg-[#0A84FF]');
+        } else if (state === 'error') {
+          dot.classList.add('bg-[#FF9500]', 'dark:bg-[#FF9F0A]');
+        } else {
+          dot.classList.add('bg-[#34C759]', 'dark:bg-[#30D158]');
+        }
       }
 
       formatTime(seconds) {
         const m = Math.floor(seconds / 60);
         const s = Math.floor(seconds % 60);
         const ms = Math.floor((seconds % 1) * 100);
-        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')},${ms.toString().padStart(2, '0')}`;
       }
 
       formatTimeShort(seconds) {
@@ -1580,22 +1964,23 @@
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
         
-        const bgColor = type === 'error' ? 'bg-red-600' : 'bg-slate-800';
-        toast.className = `${bgColor} text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700/50 flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
+        toast.className = `material-chrome text-[#1D1D1F] dark:text-[#F5F5F7] text-[12px] font-medium px-3.5 py-2 rounded-full shadow-lg border border-black/[0.08] dark:border-white/[0.12] flex items-center gap-2 transform transition-all duration-200 -translate-y-2 opacity-0`;
         
-        const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
-        toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+        const icon = type === 'error'
+          ? '<i class="fa-solid fa-circle-exclamation text-[#FF3B30] dark:text-[#FF453A]"></i>'
+          : '<i class="fa-solid fa-circle-check text-[#007AFF] dark:text-[#0A84FF]"></i>';
+        toast.innerHTML = `${icon}<span>${message}</span>`;
         
         container.appendChild(toast);
 
-        setTimeout(() => {
-          toast.classList.remove('translate-y-2', 'opacity-0');
-        }, 10);
+        requestAnimationFrame(() => {
+          toast.classList.remove('-translate-y-2', 'opacity-0');
+        });
 
         setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => toast.remove(), 300);
-        }, 3000);
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 220);
+        }, 2600);
       }
     }
 
